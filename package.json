@@ -1,0 +1,7 @@
+{
+  "name": "cadenza",
+  "version": "0.0.1",
+  "description": "Open-source desktop orchestrator for AI coding agents (Claude Code).",
+  "license": "MIT",
+  "private": true
+}

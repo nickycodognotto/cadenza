@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cadenza — canvas do orquestrador</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input{font-family:inherit}
+@keyframes cdz-blink{50%{opacity:0}}
+.cdz-caret{animation:cdz-blink 1s steps(2) infinite}
+@media (prefers-reduced-motion:reduce){.cdz-caret{animation:none}}
+</style>
+</helmet>
+<div style="width:100%;min-height:910px;background:#0E0F13;color:#E6E8EE;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column">
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:10px 20px;border-bottom:1px solid #262A33;background:#13151B">
+<div style="display:flex;align-items:center;gap:10px">
+<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="12" width="4" height="8" rx="2" fill="#8B7CFF"></rect><rect x="9" y="7" width="4" height="13" rx="2" fill="#2DD4BF"></rect><rect x="16" y="2" width="4" height="18" rx="2" fill="#F5B14C"></rect></svg>
+<span style="font-size:16px;font-weight:600;letter-spacing:-0.01em">Cadenza</span>
+</div>
+<div style="font-size:13px;color:#8B91A0">meu-app <span style="color:#5B6272">/</span> <span style="color:#E6E8EE">Login + pedidos</span></div>
+<div style="margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+<span style="display:inline-flex;align-items:center;gap:8px;font-size:13px;padding:6px 12px;border:1px solid #262A33;border-radius:999px;color:#C9CDD8"><span style="width:8px;height:8px;border-radius:50%;background:#2DD4BF"></span>{{running}}/3 agentes ativos</span>
+<button style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #262A33;background:#171A21;color:#E6E8EE;font-size:13px;font-weight:500;cursor:pointer">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5.5 3v10M10.5 3v10"></path></svg>Pausar tudo</button>
+<button style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#8B7CFF;color:#0E0F13;font-size:13px;font-weight:600;cursor:pointer">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 3l8 5-8 5z"></path></svg>Executar fluxo</button>
+</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;flex:1">
+
+<aside style="flex:1 1 232px;max-width:260px;box-sizing:border-box;padding:18px 16px;border-right:1px solid #262A33;background:#13151B;display:flex;flex-direction:column;gap:22px">
+<div>
+<div style="font-size:11px;letter-spacing:.08em;color:#8B91A0;font-weight:600;margin-bottom:8px">PROJETO</div>
+<div style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8B91A0" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 4.5v8h13V6h-7L6.5 4.5z"></path></svg>meu-app</div>
+<div style="margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#8B91A0">~/projetos/meu-app</div>
+</div>
+<div>
+<div style="font-size:11px;letter-spacing:.08em;color:#8B91A0;font-weight:600;margin-bottom:8px">FLUXOS</div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;background:#1C2029;font-size:13px"><span style="width:8px;height:8px;border-radius:50%;background:#2DD4BF"></span>Login + pedidos<span style="margin-left:auto;font-size:11px;color:#2DD4BF">ativo</span></div>
+<div style="display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;font-size:13px;color:#C9CDD8"><span style="width:8px;height:8px;border-radius:50%;background:#5B6272"></span>Refactor billing<span style="margin-left:auto;font-size:11px;color:#8B91A0">parado</span></div>
+<div style="padding:9px 10px;font-size:13px;color:#8B91A0">+ Novo fluxo</div>
+</div>
+</div>
+<div>
+<div style="font-size:11px;letter-spacing:.08em;color:#8B91A0;font-weight:600;margin-bottom:4px">AGENTES</div>
+<div style="font-size:12px;color:#8B91A0;margin-bottom:10px">Arraste para o canvas</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="padding:10px 12px;border:1px solid #262A33;border-radius:10px;background:#171A21"><div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500"><span style="width:8px;height:8px;border-radius:50%;background:#8B7CFF"></span>Arquiteto</div><div style="margin-top:3px;font-size:12px;color:#8B91A0">Gera specs com Spec Kit</div></div>
+<div style="padding:10px 12px;border:1px solid #262A33;border-radius:10px;background:#171A21"><div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500"><span style="width:8px;height:8px;border-radius:50%;background:#2DD4BF"></span>Dev (chat)</div><div style="margin-top:3px;font-size:12px;color:#8B91A0">Implementa uma spec e conversa</div></div>
+<div style="padding:10px 12px;border:1px solid #262A33;border-radius:10px;background:#171A21"><div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500"><span style="width:8px;height:8px;border-radius:50%;background:#F5B14C"></span>Testes</div><div style="margin-top:3px;font-size:12px;color:#8B91A0">Valida contra a spec</div></div>
+<div style="padding:10px 12px;border:1px solid #262A33;border-radius:10px;background:#171A21"><div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500"><span style="width:8px;height:8px;border-radius:50%;background:#4ADE80"></span>Review</div><div style="margin-top:3px;font-size:12px;color:#8B91A0">Revisa e aprova</div></div>
+<div style="padding:10px 12px;border:1px solid #262A33;border-radius:10px;background:#171A21"><div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500"><span style="width:8px;height:8px;border-radius:50%;background:#9AA3B5"></span>Chat</div><div style="margin-top:3px;font-size:12px;color:#8B91A0">Converse com um agente</div></div>
+</div>
+</div>
+</aside>
+
+<main style="flex:999 1 560px;min-width:0;position:relative;height:820px;overflow:hidden;background-color:#0E0F13;background-image:radial-gradient(#262A33 1.2px,transparent 1.2px);background-size:24px 24px">
+<div style="position:absolute;left:0;top:0;width:1240px;height:900px;transform-origin:0 0;transform:translate(24px,24px) scale({{zoom}})">
+<svg width="1240" height="900" style="position:absolute;left:0;top:0;overflow:visible" aria-hidden="true">
+<sc-for list="{{edges}}" as="e" hint-placeholder-count="4">
+<path d="{{e.d}}" style="fill:none;stroke:{{e.color}};stroke-width:1.75;stroke-dasharray:{{e.dash}};opacity:.9"></path>
+<path d="{{e.ah}}" style="fill:{{e.color}};stroke:none"></path>
+<path d="{{e.ah2}}" style="fill:{{e.color}};stroke:none"></path>
+</sc-for>
+</svg>
+<span style="position:absolute;left:617px;top:196px;font-size:11px;padding:3px 8px;border-radius:999px;background:#2A1D2B;border:1px solid #F472B6;color:#F9A8D4">conversam</span>
+
+<sc-for list="{{nodes}}" as="n" hint-placeholder-count="4">
+<button onClick="{{n.pick}}" style="position:absolute;left:{{n.x}}px;top:{{n.y}}px;width:190px;height:108px;box-sizing:border-box;padding:10px 12px;text-align:left;color:#E6E8EE;background:#171A21;border:1px solid {{n.border}};border-radius:12px;cursor:pointer;box-shadow:{{n.shadow}}">
+<span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:{{n.color}}"></span><span style="font-size:11px;font-weight:600;letter-spacing:.05em;color:{{n.color}}">{{n.kind}}</span><span style="margin-left:auto;font-size:11px;color:#8B91A0">{{n.statusLabel}}</span></span>
+<span style="display:block;margin-top:6px;font-size:14px;font-weight:600">{{n.title}}</span>
+<span style="display:block;margin-top:2px;height:32px;overflow:hidden;font-size:12px;line-height:1.35;color:#8B91A0">{{n.task}}</span>
+<span style="display:block;margin-top:6px;height:4px;border-radius:2px;background:#262A33"><span style="display:block;height:4px;border-radius:2px;background:{{n.color}};width:{{n.pct}}%"></span></span>
+</button>
+</sc-for>
+
+<sc-for list="{{devs}}" as="d" hint-placeholder-count="4">
+<section style="position:absolute;left:460px;top:{{d.y}}px;width:290px;height:190px;box-sizing:border-box;display:flex;flex-direction:column;background:#171A21;border:1px solid {{d.border}};border-radius:12px;overflow:hidden">
+<header style="display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid #262A33">
+<span style="width:8px;height:8px;border-radius:50%;background:{{d.color}}"></span>
+<span style="font-size:11px;font-weight:600;letter-spacing:.05em;color:{{d.color}}">DEV</span>
+<span style="font-size:13px;font-weight:600">{{d.title}}</span>
+<span style="margin-left:auto;font-size:11px;color:#8B91A0">{{d.statusLabel}}</span>
+</header>
+<div style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;padding:8px 10px">
+<sc-for list="{{d.msgs}}" as="m" hint-placeholder-count="3">
+<div style="align-self:{{m.align}};max-width:92%;box-sizing:border-box;padding:5px 8px;border-radius:8px;background:{{m.bg}};color:{{m.color}};font-family:{{m.font}};font-size:{{m.size}}px;line-height:1.4">{{m.text}}<sc-if value="{{m.caret}}" hint-placeholder-val="{{ false }}"><span class="cdz-caret"> ▍</span></sc-if></div>
+</sc-for>
+</div>
+<div style="display:flex;align-items:center;gap:6px;padding:8px 10px;border-top:1px solid #262A33">
+<input aria-label="Mensagem para {{d.short}}" placeholder="Mensagem para {{d.short}}…" style="flex:1;min-width:0;box-sizing:border-box;height:36px;padding:0 10px;border-radius:8px;border:1px solid #262A33;background:#0E0F13;color:#E6E8EE;font-size:12px">
+<button aria-label="Enviar para {{d.short}}" style="width:36px;height:36px;border:0;border-radius:8px;background:#262A33;color:#E6E8EE;cursor:pointer"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></button>
+</div>
+</section>
+</sc-for>
+</div>
+
+<div style="position:absolute;left:16px;bottom:16px;display:flex;align-items:center;gap:4px;padding:4px;border:1px solid #262A33;border-radius:12px;background:#13151BE6">
+<button aria-label="Diminuir zoom" onClick="{{zoomOut}}" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#E6E8EE;cursor:pointer"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10"></path></svg></button>
+<span style="min-width:48px;text-align:center;font-size:13px;color:#C9CDD8">{{zoomLabel}}</span>
+<button aria-label="Aumentar zoom" onClick="{{zoomIn}}" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#E6E8EE;cursor:pointer"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10M8 3v10"></path></svg></button>
+<button aria-label="Ajustar à tela" onClick="{{zoomFit}}" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#E6E8EE;cursor:pointer"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"></path></svg></button>
+</div>
+
+<div style="position:absolute;right:16px;bottom:16px;width:150px;height:96px;border:1px solid #262A33;border-radius:10px;background:#13151BE6" aria-hidden="true">
+<sc-for list="{{mini}}" as="m" hint-placeholder-count="4">
+<span style="position:absolute;left:{{m.x}}px;top:{{m.y}}px;width:{{m.w}}px;height:{{m.h}}px;border-radius:2px;background:{{m.color}}"></span>
+</sc-for>
+</div>
+</main>
+
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:6px 24px;padding:9px 20px;border-top:1px solid #262A33;background:#13151B;font-size:12px;color:#8B91A0">
+<span>Claude Code conectado</span><span>Limite: 3 agentes simultâneos</span><span>4 worktrees</span><span style="margin-left:auto">Spec Kit instalado no projeto</span>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":910}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const selected = s.selected || 'arq';
+    const zoom = s.zoom || 0.9;
+    const V = '#8B7CFF', T = '#2DD4BF', A = '#F5B14C', G = '#4ADE80', P = '#9AA3B5';
+    const ST = { done: 'Concluído', run: 'Rodando', queue: 'Na fila', idle: 'Aguardando' };
+    const KIND = {
+      say:  { bg: '#1C2029', color: '#E6E8EE', font: 'Inter,system-ui,sans-serif', size: 12, align: 'flex-start' },
+      tool: { bg: '#0E0F13', color: '#8FD0C4', font: "'JetBrains Mono',monospace", size: 11, align: 'flex-start' },
+      peer: { bg: '#2A1D2B', color: '#F9A8D4', font: 'Inter,system-ui,sans-serif', size: 12, align: 'flex-start' },
+      user: { bg: '#2B2750', color: '#DDD8FF', font: 'Inter,system-ui,sans-serif', size: 12, align: 'flex-end' },
+      sys:  { bg: 'transparent', color: '#8B91A0', font: 'Inter,system-ui,sans-serif', size: 12, align: 'flex-start' }
+    };
+    const compact = [
+      { id: 'pedido', kind: 'PEDIDO', color: P, x: 20, y: 371, title: 'Login + pedidos', st: 'done', pct: 100, task: 'Adicionar login e fluxo de pedidos ao app' },
+      { id: 'arq', kind: 'ARQUITETO', color: V, x: 240, y: 371, title: 'Specs do app', st: 'done', pct: 100, task: '4 specs geradas com Spec Kit' },
+      { id: 'tst1', kind: 'TESTES', color: A, x: 800, y: 151, title: 'Testes 01 e 02', st: 'idle', pct: 0, task: 'Começa quando os Devs 1 e 2 terminarem' },
+      { id: 'tst2', kind: 'TESTES', color: A, x: 800, y: 591, title: 'Testes 03 e 04', st: 'idle', pct: 0, task: 'Começa quando os Devs 3 e 4 terminarem' },
+      { id: 'rev', kind: 'REVIEW', color: G, x: 1030, y: 371, title: 'Review final', st: 'idle', pct: 0, task: 'Revisa tudo e prepara o merge' }
+    ];
+    const devDefs = [
+      { id: 'devA', short: 'Dev 1', y: 0, title: 'Spec 01 · Auth', st: 'run', pct: 62, color: T, msgs: [
+        ['say', 'Vou implementar o middleware de sessão da spec 01.'],
+        ['tool', 'Edit src/auth/session.ts'],
+        ['tool', 'Bash npm test -- auth (12 passed)'],
+        ['peer', 'Dev 2 pediu o tipo Session. Exportei em src/auth/types.ts'],
+        ['say', 'Agora ligando a sessão ao login…'] ] },
+      { id: 'devB', short: 'Dev 2', y: 220, title: 'Spec 02 · Pedidos', st: 'run', pct: 38, color: T, msgs: [
+        ['say', 'Criando as rotas de /orders conforme a spec 02.'],
+        ['peer', 'Preciso do tipo Session para validar o usuário.'],
+        ['peer', 'Dev 1: exportado em src/auth/types.ts'],
+        ['tool', 'Write src/routes/orders.ts'],
+        ['say', 'Validando o corpo do pedido…'] ] },
+      { id: 'devC', short: 'Dev 3', y: 440, title: 'Spec 03 · Interface', st: 'run', pct: 21, color: T, msgs: [
+        ['say', 'Montando as telas de login da spec 03.'],
+        ['tool', 'Write src/ui/LoginForm.tsx'],
+        ['user', 'Use o tema escuro do projeto'],
+        ['say', 'Certo, aplicando o tema escuro.'],
+        ['tool', 'Edit src/ui/theme.ts'] ] },
+      { id: 'devD', short: 'Dev 4', y: 660, title: 'Spec 04 · Docs', st: 'queue', pct: 0, color: P, msgs: [
+        ['sys', 'Na fila: aguardando uma vaga (limite de 3).'],
+        ['sys', 'A worktree será criada quando iniciar.'] ] }
+    ];
+    const geo = {};
+    compact.forEach(c => { geo[c.id] = { x: c.x, y: c.y, w: 190, h: 108, color: c.color }; });
+    devDefs.forEach(d => { geo[d.id] = { x: 460, y: d.y, w: 290, h: 190, color: d.color }; });
+    const nodes = compact.map(c => ({
+      x: c.x, y: c.y, kind: c.kind, color: c.color, title: c.title, task: c.task, pct: c.pct,
+      statusLabel: ST[c.st],
+      border: c.id === selected ? c.color : '#262A33',
+      shadow: c.id === selected ? '0 0 0 3px ' + c.color + '33' : 'none',
+      pick: () => this.setState({ selected: c.id })
+    }));
+    const devs = devDefs.map(d => {
+      const last = d.msgs.length - 1;
+      return {
+        y: d.y, short: d.short, title: d.title, color: d.color,
+        statusLabel: d.st === 'run' ? ST.run + ' · ' + d.pct + '%' : ST[d.st],
+        border: d.st === 'run' ? '#1F4D49' : '#262A33',
+        msgs: d.msgs.map((m, i) => Object.assign({ text: m[1], caret: d.st === 'run' && i === last }, KIND[m[0]]))
+      };
+    });
+    const flow = [['pedido','arq','#5B6272'],['arq','devA',V],['arq','devB',V],['arq','devC',V],['arq','devD',V],
+      ['devA','tst1',T],['devB','tst1',T],['devC','tst2',T],['devD','tst2',T],['tst1','rev',A],['tst2','rev',A]];
+    const edges = flow.map(f => {
+      const a = geo[f[0]], b = geo[f[1]];
+      const x1 = a.x + a.w, y1 = a.y + a.h / 2, x2 = b.x, y2 = b.y + b.h / 2;
+      const k = Math.min(60, (x2 - x1) / 2);
+      return {
+        d: 'M' + x1 + ' ' + y1 + ' C' + (x1 + k) + ' ' + y1 + ' ' + (x2 - k) + ' ' + y2 + ' ' + x2 + ' ' + y2,
+        ah: 'M' + x2 + ' ' + y2 + ' L' + (x2 - 9) + ' ' + (y2 - 5) + ' L' + (x2 - 9) + ' ' + (y2 + 5) + ' Z',
+        ah2: '', color: f[2], dash: '0'
+      };
+    });
+    edges.push({
+      d: 'M605 190 L605 220', ah: 'M605 220 L600 212 L610 212 Z', ah2: 'M605 190 L600 198 L610 198 Z',
+      color: '#F472B6', dash: '5 4'
+    });
+    const mini = Object.keys(geo).map(k => {
+      const g = geo[k];
+      return { x: Math.round(8 + g.x / 1240 * 134), y: Math.round(8 + g.y / 900 * 80),
+               w: Math.max(7, Math.round(g.w / 1240 * 134)), h: Math.max(5, Math.round(g.h / 900 * 80)), color: g.color };
+    });
+    return {
+      zoom, zoomLabel: Math.round(zoom * 100) + '%', running: 3, nodes, devs, edges, mini,
+      zoomIn: () => this.setState({ zoom: Math.min(1.4, Math.round((zoom + 0.1) * 100) / 100) }),
+      zoomOut: () => this.setState({ zoom: Math.max(0.4, Math.round((zoom - 0.1) * 100) / 100) }),
+      zoomFit: () => this.setState({ zoom: 0.9 })
+    };
+  }
+}
+</script>
+</body>
+</html>
